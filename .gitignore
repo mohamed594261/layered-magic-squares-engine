@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+exports/
+*.zip
+*.bak
+!web/assets/team-logo.webp
+!web/ideas.html
+outputs/

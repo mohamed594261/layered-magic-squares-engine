@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>توثيق الأفكار والمعمارية — محرك المربعات السحرية الطبقية</title>
+  <style>
+    :root { --bg:#0b1220; --card:#121c30; --text:#e6eefc; --muted:#9fb2d0; --accent:#38bdf8; --border:rgba(148,163,184,.22); }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Tahoma,Arial,sans-serif; background:radial-gradient(circle at top,#162642,var(--bg) 65%); color:var(--text); line-height:1.75; padding:32px 18px; }
+    .container { max-width:960px; margin:0 auto; }
+    .header { display:flex; gap:20px; align-items:center; flex-wrap:wrap; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:22px; margin-bottom:22px; }
+    .header img { width:96px; height:96px; object-fit:cover; border-radius:50%; border:2px solid var(--accent); }
+    .back-btn { margin-inline-start:auto; color:var(--bg); background:var(--accent); text-decoration:none; font-weight:700; padding:10px 16px; border-radius:10px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(270px,1fr)); gap:16px; margin-bottom:22px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:16px; padding:20px; }
+    .card h2 { margin:0 0 10px; font-size:1.15rem; color:var(--accent); }
+    .card ul { margin:0; padding-inline-start:20px; color:var(--muted); }
+    .signature { background:linear-gradient(135deg,rgba(56,189,248,.14),rgba(18,28,48,.95)); border:1px solid rgba(56,189,248,.45); border-radius:18px; padding:24px; text-align:center; }
+    .signature .names { font-size:1.3rem; font-weight:700; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="header">
+      <img src="/web/assets/team-logo.webp" alt="شعار فريق العمل" />
+      <div>
+        <h1 style="margin:0 0 6px;">توثيق الأفكار الرياضية والبرمجية</h1>
+        <p style="margin:0;color:var(--muted);">محرك المربعات السحرية الطبقية المتعامدة حتى الرتب الكبرى (1000، 3000، 5000)</p>
+      </div>
+      <a class="back-btn" href="/web/index.html">العودة إلى المحرك</a>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>القوانين الرياضية</h2>
+        <ul>
+          <li>توازن الثابت السحري للصفوف والأعمدة والقطرين الرئيسي والثانوي.</li>
+          <li>تفرد الأعداد من 1 إلى n² دون تكرار أو فجوات.</li>
+          <li>اتساق الطبقات عبر المحاور الأربعة في المربعات الزوجية-الزوجية.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>التفكيك الكتلي والنوى</h2>
+        <ul>
+          <li>تجاوز النوى الإشكالية عند الرتب الكبرى لصالح نوى مختبرة.</li>
+          <li>خطط موثقة: 1000 → [8, 5, 5, 5]، 3000 → [100, 6, 5]، 5000 → [8, 5, 5, 5, 5].</li>
+          <li>الدمج المتعامد (Kronecker) مع الحفاظ على بنية الطبقات.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>الخوارزميات والتدقيق</h2>
+        <ul>
+          <li>فحص متجه في NumPy يغطي عشرات الملايين من الخلايا دون تعليق.</li>
+          <li>تأكيد مستقل للمجاميع والطبقات والأقطار قبل اعتماد أي رتبة.</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h2>المعمارية والتصدير والبرمجة</h2>
+        <ul>
+          <li>فصل واضح بين البناء والتدقيق والتصدير.</li>
+          <li>تصدير مضغوط ZIP يجمع matrix.csv وlayers.csv وreport.json للرتب الضخمة.</li>
+          <li>إبقاء معاينة المتصفح محدودة لتفادي استنزاف الذاكرة.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="signature">
+      <div style="color:var(--muted);">توقيع فريق العمل</div>
+      <div class="names">محمد إبراهيم — جيمناي المساعد الذكي</div>
+    </section>
+  </div>
+</body>
+</html>

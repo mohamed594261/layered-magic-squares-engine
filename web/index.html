@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>محرك المربعات السحرية الطبقية</title>
+  <link rel="stylesheet" href="/web/style.css" />
+</head>
+<body>
+<div id="team-header-bar" style="display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px;border-radius:14px;background:#121c30;color:#e6eefc;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img src="/web/assets/team-logo.webp" alt="شعار فريق العمل" style="width:48px;height:48px;border-radius:50%;object-fit:cover;" />
+    <strong>محمد إبراهيم &amp; Gemini</strong>
+  </div>
+  <a href="/web/ideas.html" style="padding:8px 14px;border-radius:10px;background:#38bdf8;color:#0b1220;text-decoration:none;font-weight:700;">توثيق الأفكار وفريق العمل</a>
+</div>
+  <header class="topbar">
+    <div class="container">
+      <h1>محرك المربعات السحرية القائمة على الطبقات المتسلسلة</h1>
+      <p>توليد • تحليل الشروط الهندسية • تصدير Excel</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls card">
+      <div class="input-group">
+        <label for="orderInput">رتبة المربع (n)</label>
+        <input id="orderInput" type="number" min="3" max="5000" value="20" />
+        <button id="generateBtn" class="btn primary">توليد وفحص</button>
+        <button id="exportBtn" class="btn success">تنزيل Excel</button>
+        <button id="exportCsvBtn" class="btn primary">تنزيل CSV سريع</button>
+      </div>
+      <div class="presets" id="presets">
+        <span>أمثلة سريعة:</span>
+        <button data-n="4">4</button>
+        <button data-n="5">5</button>
+        <button data-n="6">6</button>
+        <button data-n="7">7</button>
+        <button data-n="8">8</button>
+        <button data-n="9">9</button>
+        <button data-n="10">10</button>
+        <button data-n="20">20</button>
+        <button data-n="30">30</button>
+        <button data-n="40">40</button>
+      </div>
+      <div id="statusMsg" class="status"></div>
+    </section>
+
+    <section class="stats" id="statsCards"></section>
+
+    <section class="grid-layout">
+      <div class="card matrix-panel">
+        <div class="panel-header">
+          <h2 id="matrixTitle">المصفوفة السحرية</h2>
+          <div class="tabs">
+            <button id="tabValues" class="tab active">الأرقام</button>
+            <button id="tabLayers" class="tab">الطبقات</button>
+          </div>
+        </div>
+        <div class="table-wrap" id="matrixContainer"></div>
+      </div>
+
+      <div class="card audit-panel">
+        <h2>تحليل الشروط</h2>
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>الشرط</th>
+              <th>النتيجة</th>
+            </tr>
+          </thead>
+          <tbody id="auditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/web/app.js"></script>
+</body>
+</html>
