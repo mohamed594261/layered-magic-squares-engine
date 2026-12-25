@@ -80,7 +80,17 @@ document.getElementById("generateBtn").addEventListener("click", () => {
 
 document.getElementById("exportBtn").addEventListener("click", () => {
   const n = Number(orderInput.value);
-  window.location.href = `/api/export?n=${encodeURIComponent(n)}`;
+  (async () => {
+    const order = Number.parseInt(
+      document.querySelector("#orderInput")?.value || "0",
+      10
+    );
+    if (order >= ZIP_EXPORT_THRESHOLD) {
+      await downloadZipBundle(order);
+    } else {
+      window.location.assign(`/api/export?n=${encodeURIComponent(order)}`);
+    }
+  })();
 });
 
 document.getElementById("tabValues").addEventListener("click", (e) => {
@@ -104,5 +114,75 @@ document.querySelectorAll("#presets button").forEach((btn) => {
 loadSquare(20);
 document.getElementById("exportCsvBtn").addEventListener("click", () => {
   const n = Number(orderInput.value);
-  window.location.href = `/api/export-csv?n=${encodeURIComponent(n)}`;
+  (async () => {
+    const order = Number.parseInt(
+      document.querySelector("#orderInput")?.value || "0",
+      10
+    );
+    if (order >= ZIP_EXPORT_THRESHOLD) {
+      await downloadZipBundle(order);
+    } else {
+      window.location.assign(`/api/export?n=${encodeURIComponent(order)}`);
+    }
+  })();
+});
+
+// --- ZIP export for large orders (>= 1000) ---
+const MAX_SUPPORTED_ORDER = 5000;
+const ZIP_EXPORT_THRESHOLD = 1000;
+
+function extractZipFilename(disposition, fallbackName) {
+  if (!disposition) return fallbackName;
+  const utf8Match = disposition.match(/filename\*=UTF-8''([^;]+)/i);
+  if (utf8Match && utf8Match[1]) return decodeURIComponent(utf8Match[1]);
+  const basicMatch = disposition.match(/filename="?([^";]+)"?/i);
+  return basicMatch && basicMatch[1] ? basicMatch[1] : fallbackName;
+}
+
+async function downloadZipBundle(order) {
+  const res = await fetch(`/api/export-zip?n=${encodeURIComponent(order)}`);
+  if (!res.ok) {
+    const msg = await res.text().catch(() => "");
+    throw new Error(`فشل تصدير ZIP (${res.status}): ${msg || res.statusText}`);
+  }
+  const blob = await res.blob();
+  const filename = extractZipFilename(
+    res.headers.get("Content-Disposition"),
+    `magic_square_${order}x${order}_bundle.zip`
+  );
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+// --- end ZIP export helper ---
+
+// --- Bind ZIP export button ---
+document.addEventListener("DOMContentLoaded", () => {
+  const zipBtn = document.querySelector("#exportZipBtn");
+  const orderInput = document.querySelector("#orderInput");
+  if (!zipBtn || !orderInput) return;
+
+  zipBtn.addEventListener("click", async () => {
+    const order = Number.parseInt(orderInput.value || "0", 10);
+    if (!Number.isInteger(order) || order < 3 || order > 5000) {
+      alert("أدخل رتبة بين 3 و 5000");
+      return;
+    }
+    const prevText = zipBtn.textContent;
+    zipBtn.disabled = true;
+    zipBtn.textContent = "جاري تجهيز ZIP...";
+    try {
+      await downloadZipBundle(order);
+    } catch (err) {
+      alert(err && err.message ? err.message : "تعذر تصدير ZIP");
+    } finally {
+      zipBtn.disabled = false;
+      zipBtn.textContent = prevText;
+    }
+  });
 });
