@@ -76,6 +76,20 @@ def _factor_plan(n: int) -> list[int] | None:
     return plans.get(n)
 
 
+def kernel_6() -> tuple[np.ndarray, np.ndarray]:
+    """???? 6x6 ????? ????? ?????? (???? ?????? ?????? = 111 ?? ???? ??????)."""
+    grid = np.array([
+        [14, 22, 33, 29,  7,  6],
+        [11, 34,  1, 15, 20, 30],
+        [27,  4, 23,  8, 18, 31],
+        [24,  9, 28,  2, 35, 13],
+        [ 3, 17, 10, 36, 26, 19],
+        [32, 25, 16, 21,  5, 12],
+    ], dtype=int)
+    n = 6
+    return (grid - 1) // n, (grid - 1) % n + 1
+
+
 def build_layers_ranks(n: int) -> tuple[np.ndarray, np.ndarray]:
     """توليد زوج المربعات المتعامدة (L, R) للرتبة n."""
     if n == 4:

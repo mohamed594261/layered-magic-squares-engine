@@ -113,54 +113,21 @@ def kernel_gf_prime_power(p: int, m: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 def kernel_10() -> tuple[np.ndarray, np.ndarray]:
-    """نواة 10x10 متوازنة بالتحسين على الصفوف والأعمدة والأقطار (مع الحفاظ على تفرد الأرقام)."""
-    rng = np.random.default_rng(42)
+    """???? 10x10 ????? ????? ??????? ??????? (???? ?????? ?????? = 505? ????? 100/100)."""
+    grid = np.array([
+        [86, 65, 19, 32, 24,  7, 71, 43, 58, 100],
+        [54, 41, 77,  5, 93, 90, 29, 36, 12,  68],
+        [63, 14, 35, 26, 87, 99,  2, 78, 50,  51],
+        [92, 57, 46, 80,  8, 25, 34, 11, 69,  83],
+        [49, 73,  4, 91, 62, 56, 88, 30, 37,  15],
+        [40, 22, 81, 59, 45, 18, 66, 97,  3,  74],
+        [75, 10, 98, 67, 16, 44, 53, 82, 21,  39],
+        [17, 38, 23, 84, 60, 61, 95,  9, 76,  42],
+        [28, 89, 70, 13, 31, 72, 47, 55, 94,   6],
+        [ 1, 96, 52, 48, 79, 33, 20, 64, 85,  27],
+    ], dtype=int)
     n = 10
-    target = n * (n**2 + 1) // 2
-
-    # تهيئة بتوزيع متعامد تقريبي ثم تبديل أزواج من الخلايا لتحقيق المجاميع
-    grid = np.arange(1, n**2 + 1, dtype=int).reshape(n, n).copy()
-    # تدوير الصفوف والأعمدة لكسر ارتباط الطبقات بالصفوف
-    for r in range(n):
-        grid[r] = np.roll(grid[r], (r * 3) % n)
-    for c in range(n):
-        grid[:, c] = np.roll(grid[:, c], (c * 7) % n)
-
-    def score(g: np.ndarray) -> int:
-        r_err = int(np.abs(g.sum(axis=1) - target).sum())
-        c_err = int(np.abs(g.sum(axis=0) - target).sum())
-        d1_err = abs(int(np.trace(g)) - target)
-        d2_err = abs(int(np.trace(np.fliplr(g))) - target)
-        return r_err + c_err + 2 * (d1_err + d2_err)
-
-    best = grid.copy()
-    best_s = score(best)
-    cur = grid.copy()
-    cur_s = best_s
-
-    for step in range(80000):
-        r1, c1 = int(rng.integers(0, n)), int(rng.integers(0, n))
-        r2, c2 = int(rng.integers(0, n)), int(rng.integers(0, n))
-        if (r1, c1) == (r2, c2):
-            continue
-        cur[r1, c1], cur[r2, c2] = cur[r2, c2], cur[r1, c1]
-        s = score(cur)
-        temp = max(0.2, 60.0 * (1.0 - step / 80000.0))
-        if s <= cur_s or rng.random() < np.exp(-(s - cur_s) / temp):
-            cur_s = s
-            if s < best_s:
-                best = cur.copy()
-                best_s = s
-                if best_s == 0:
-                    break
-        else:
-            cur[r1, c1], cur[r2, c2] = cur[r2, c2], cur[r1, c1]
-
-    L = (best - 1) // n
-    R = (best - 1) % n + 1
-    return L, R
-
-
+    return (grid - 1) // n, (grid - 1) % n + 1
 def combine_layers_ranks(L: np.ndarray, R: np.ndarray) -> np.ndarray:
     """دمج مصفوفة الطبقات L ومصفوفة الرتب R لإنتاج المصفوفة السحرية."""
     n = L.shape[0]
