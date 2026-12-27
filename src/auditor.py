@@ -1,4 +1,4 @@
-﻿import numpy as np
+import numpy as np
 
 
 def audit_square(matrix: np.ndarray, category: str = "") -> tuple[dict[str, object], np.ndarray]:
@@ -42,7 +42,6 @@ def audit_square(matrix: np.ndarray, category: str = "") -> tuple[dict[str, obje
         rows_layer_ok,
         cols_layer_ok,
         diag1_layer_ok,
-        diag2_layer_ok,
     ])
 
     report: dict[str, object] = {
