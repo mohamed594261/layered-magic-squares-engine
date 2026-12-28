@@ -14,9 +14,34 @@ const auditBody = document.getElementById("auditBody");
 
 async function loadSquare(n) {
   statusMsg.textContent = `جاري توليد وفحص الرتبة ${n} × ${n}...`;
-  const res = await fetch(`/api/generate?n=${encodeURIComponent(n)}`);
-  const data = await res.json();
-  if (!res.ok) {
+  let data = null;
+  let ok = false;
+  const isStaticHost = window.location.hostname.endsWith("github.io");
+
+  if (!isStaticHost) {
+    try {
+      const res = await fetch(`./api/generate?n=${encodeURIComponent(n)}`, { cache: "no-store" });
+      const contentType = res.headers.get("content-type") || "";
+      if (contentType.includes("application/json")) {
+        data = await res.json();
+        ok = res.ok;
+      }
+    } catch (_) {
+      // الانتقال للبديل المحلي عند عدم توفر الخادم
+    }
+  }
+
+  if (!data && typeof generateLocalLayeredSquare === "function") {
+    data = generateLocalLayeredSquare(n);
+    ok = Boolean(data && !data.error);
+  }
+
+  if (!data) {
+    statusMsg.textContent = "تعذر الوصول إلى خادم التوليد ولا يوجد مولّد محلي مفعّل.";
+    return;
+  }
+
+  if (!ok) {
     statusMsg.textContent = data.error || "حدث خطأ أثناء التوليد.";
     return;
   }
