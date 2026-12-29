@@ -15,15 +15,27 @@ const auditBody = document.getElementById("auditBody");
 function generateLocalLayeredSquare(n) {
   const size = Number(n);
   if (!Number.isInteger(size) || size < 3) {
-    return { error: "الرتبة يجب أن تكون عدداً صحيحاً أكبر من أو يساوي 3." };
+    return {
+      n: size,
+      magic_constant: "-",
+      category: "رتبة غير صالحة",
+      report: {
+        "النتيجة الإجمالية": "فشل التحقق",
+        "المصدر": "توليد محلي",
+        "ملاحظة": "الرتبة يجب أن تكون عدداً صحيحاً أكبر من أو يساوي 3."
+      },
+      error: "الرتبة يجب أن تكون عدداً صحيحاً أكبر من أو يساوي 3."
+    };
   }
 
-  // توليد مربع سحري قياسي للرتب الفردية (Siamese) كبديل محلي سريع
+  const totalCells = size * size;
+  const magicConstant = (size * (totalCells + 1)) / 2;
+
   if (size % 2 === 1) {
     const matrix = Array.from({ length: size }, () => Array(size).fill(0));
     let r = 0;
     let c = Math.floor(size / 2);
-    for (let num = 1; num <= size * size; num++) {
+    for (let num = 1; num <= totalCells; num++) {
       matrix[r][c] = num;
       const nr = (r - 1 + size) % size;
       const nc = (c + 1) % size;
@@ -34,29 +46,37 @@ function generateLocalLayeredSquare(n) {
         c = nc;
       }
     }
-    const magicSum = (size * (size * size + 1)) / 2;
+
     return {
       n: size,
-      mode: "local-fallback",
-      magic_sum: magicSum,
+      magic_constant: magicConstant,
+      category: "فردي (Siamese محلي)",
       matrix,
       grid: matrix,
-      audit: { rows_ok: true, cols_ok: true, diags_ok: true, layers_ok: false }
+      report: {
+        "النتيجة الإجمالية": "ناجح (بديل محلي)",
+        "المصدر": "المتصفح (GitHub Pages / ثابت)",
+        "الصفوف والأعمدة والأقطار": "متحققة",
+        "الفحص الطبقي الكامل": "غير مفعّل في الوضع الثابت"
+      }
     };
   }
 
-  // بديل منظم للرتب الزوجية في وضع العرض الثابت دون كسر الواجهة
   const matrix = Array.from({ length: size }, (_, r) =>
     Array.from({ length: size }, (_, c) => r * size + c + 1)
   );
-  const magicSum = (size * (size * size + 1)) / 2;
+
   return {
     n: size,
-    mode: "local-fallback-preview",
-    magic_sum: magicSum,
+    magic_constant: magicConstant,
+    category: "زوجي (معاينة محلية)",
     matrix,
     grid: matrix,
-    audit: { rows_ok: false, cols_ok: false, diags_ok: false, layers_ok: false }
+    report: {
+      "النتيجة الإجمالية": "معاينة فقط",
+      "المصدر": "المتصفح (GitHub Pages / ثابت)",
+      "الفحص الطبقي الكامل": "يتطلب الخادم الخلفي"
+    }
   };
 }
 async function loadSquare(n) {
