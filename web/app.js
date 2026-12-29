@@ -238,6 +238,7 @@ async function loadSquare(n) {
 }
 
 function renderStats(data) {
+  const n = data?.n;
   const overall = data.report["النتيجة الإجمالية"] || "-";
   statsCards.innerHTML = `
     <div class="stat-box"><div class="stat-label">الرتبة</div><div class="stat-value">${data.n} × ${data.n}</div></div>
