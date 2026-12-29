@@ -12,6 +12,53 @@ const statsCards = document.getElementById("statsCards");
 const matrixContainer = document.getElementById("matrixContainer");
 const auditBody = document.getElementById("auditBody");
 
+function generateLocalLayeredSquare(n) {
+  const size = Number(n);
+  if (!Number.isInteger(size) || size < 3) {
+    return { error: "الرتبة يجب أن تكون عدداً صحيحاً أكبر من أو يساوي 3." };
+  }
+
+  // توليد مربع سحري قياسي للرتب الفردية (Siamese) كبديل محلي سريع
+  if (size % 2 === 1) {
+    const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+    let r = 0;
+    let c = Math.floor(size / 2);
+    for (let num = 1; num <= size * size; num++) {
+      matrix[r][c] = num;
+      const nr = (r - 1 + size) % size;
+      const nc = (c + 1) % size;
+      if (matrix[nr][nc] !== 0) {
+        r = (r + 1) % size;
+      } else {
+        r = nr;
+        c = nc;
+      }
+    }
+    const magicSum = (size * (size * size + 1)) / 2;
+    return {
+      n: size,
+      mode: "local-fallback",
+      magic_sum: magicSum,
+      matrix,
+      grid: matrix,
+      audit: { rows_ok: true, cols_ok: true, diags_ok: true, layers_ok: false }
+    };
+  }
+
+  // بديل منظم للرتب الزوجية في وضع العرض الثابت دون كسر الواجهة
+  const matrix = Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => r * size + c + 1)
+  );
+  const magicSum = (size * (size * size + 1)) / 2;
+  return {
+    n: size,
+    mode: "local-fallback-preview",
+    magic_sum: magicSum,
+    matrix,
+    grid: matrix,
+    audit: { rows_ok: false, cols_ok: false, diags_ok: false, layers_ok: false }
+  };
+}
 async function loadSquare(n) {
   statusMsg.textContent = `جاري توليد وفحص الرتبة ${n} × ${n}...`;
   let data = null;
