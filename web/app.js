@@ -31,8 +31,14 @@ function generateLocalLayeredSquare(n) {
 
   const totalCells = size * size;
   const magicConstant = (size * (totalCells + 1)) / 2;
+  const layerCount = Math.max(2, Math.min(size, Math.ceil(size / 2)));
+
+  // توزيع طبقي متقاطع للمعاينة الثابتة (بدلاً من الحلقات المتحدة المركز)
   const layers = Array.from({ length: size }, (_, r) =>
-    Array.from({ length: size }, (_, c) => Math.min(r, c, size - 1 - r, size - 1 - c) + 1)
+    Array.from({ length: size }, (_, c) => {
+      const shift = Math.floor(r / layerCount);
+      return ((r + c + shift) % layerCount) + 1;
+    })
   );
 
   if (size % 2 === 1) {
@@ -61,8 +67,8 @@ function generateLocalLayeredSquare(n) {
       report: {
         "النتيجة الإجمالية": "ناجح (بديل محلي)",
         "المصدر": "المتصفح (GitHub Pages / ثابت)",
-        "الصفوف والأعمدة والأقطار": "متحققة",
-        "الفحص الطبقي الكامل": "غير مفعّل في الوضع الثابت"
+        "الصفوف والأعمدة والأقطار": "متحققة للمصفوفة",
+        "توزيع الطبقات": "معاينة متقاطعة محلية (ليس تدقيقاً طبقياً كاملاً)"
       }
     };
   }
@@ -81,7 +87,7 @@ function generateLocalLayeredSquare(n) {
     report: {
       "النتيجة الإجمالية": "معاينة فقط",
       "المصدر": "المتصفح (GitHub Pages / ثابت)",
-      "الفحص الطبقي الكامل": "يتطلب الخادم الخلفي"
+      "توزيع الطبقات": "معاينة متقاطعة محلية؛ استخدم الخادم للفحص الكامل"
     }
   };
 }
