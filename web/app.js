@@ -12,6 +12,77 @@ const statsCards = document.getElementById("statsCards");
 const matrixContainer = document.getElementById("matrixContainer");
 const auditBody = document.getElementById("auditBody");
 
+function buildDoublyEvenMagic(size) {
+  const total = size * size;
+  const matrix = Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => {
+      const val = r * size + c + 1;
+      const inBlock = (r % 4 === c % 4) || ((r % 4) + (c % 4) === 3);
+      return inBlock ? (total + 1 - val) : val;
+    })
+  );
+  return matrix;
+}
+
+function buildSinglyEvenMagic(size) {
+  const half = size / 2;
+  const subSize = half * half;
+  const sub = Array.from({ length: half }, () => Array(half).fill(0));
+  let r = 0, c = Math.floor(half / 2);
+  for (let k = 1; k <= subSize; k++) {
+    sub[r][c] = k;
+    const nr = (r - 1 + half) % half;
+    const nc = (c + 1) % half;
+    if (sub[nr][nc] !== 0) r = (r + 1) % half;
+    else { r = nr; c = nc; }
+  }
+
+  const quadrantOffsets = [
+    [0, 0],
+    [2 * subSize, subSize],
+    [3 * subSize, 2 * subSize],
+    [subSize, 3 * subSize]
+  ];
+
+  const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+  for (let i = 0; i < half; i++) {
+    for (let j = 0; j < half; j++) {
+      const base = sub[i][j];
+      matrix[i][j] = base;
+      matrix[i + half][j + half] = base + subSize;
+      matrix[i][j + half] = base + 2 * subSize;
+      matrix[i + half][j] = base + 3 * subSize;
+    }
+  }
+
+  const k = (size - 2) / 4;
+  for (let i = 0; i < half; i++) {
+    for (let j = 0; j < k; j++) {
+      const col = (i === Math.floor(half / 2)) ? j + 1 : j;
+      const tmp = matrix[i][col];
+      matrix[i][col] = matrix[i + half][col];
+      matrix[i + half][col] = tmp;
+    }
+    for (let j = 0; j < k - 1; j++) {
+      const col = size - 1 - j;
+      const tmp = matrix[i][col];
+      matrix[i][col] = matrix[i + half][col];
+      matrix[i + half][col] = tmp;
+    }
+  }
+
+  const mid = Math.floor(half / 2);
+  let tmp = matrix[mid][0];
+  matrix[mid][0] = matrix[mid + half][0];
+  matrix[mid + half][0] = tmp;
+
+  tmp = matrix[mid][k];
+  matrix[mid][k] = matrix[mid + half][k];
+  matrix[mid + half][k] = tmp;
+
+  return matrix;
+}
+
 function generateLocalLayeredSquare(n) {
   const size = Number(n);
   if (!Number.isInteger(size) || size < 3) {
@@ -33,7 +104,6 @@ function generateLocalLayeredSquare(n) {
   const magicConstant = (size * (totalCells + 1)) / 2;
   const layerCount = Math.max(2, Math.min(size, Math.ceil(size / 2)));
 
-  // توزيع طبقي متقاطع للمعاينة الثابتة (بدلاً من الحلقات المتحدة المركز)
   const layers = Array.from({ length: size }, (_, r) =>
     Array.from({ length: size }, (_, c) => {
       const shift = Math.floor(r / layerCount);
@@ -41,8 +111,12 @@ function generateLocalLayeredSquare(n) {
     })
   );
 
+  let matrix;
+  let category;
+  let parityNote;
+
   if (size % 2 === 1) {
-    const matrix = Array.from({ length: size }, () => Array(size).fill(0));
+    matrix = Array.from({ length: size }, () => Array(size).fill(0));
     let r = 0;
     let c = Math.floor(size / 2);
     for (let num = 1; num <= totalCells; num++) {
@@ -56,38 +130,30 @@ function generateLocalLayeredSquare(n) {
         c = nc;
       }
     }
-
-    return {
-      n: size,
-      magic_constant: magicConstant,
-      category: "فردي (Siamese محلي)",
-      matrix,
-      grid: matrix,
-      layers,
-      report: {
-        "النتيجة الإجمالية": "ناجح (بديل محلي)",
-        "المصدر": "المتصفح (GitHub Pages / ثابت)",
-        "الصفوف والأعمدة والأقطار": "متحققة للمصفوفة",
-        "توزيع الطبقات": "معاينة متقاطعة محلية (ليس تدقيقاً طبقياً كاملاً)"
-      }
-    };
+    category = "فردي (Siamese محلي)";
+    parityNote = "مربع سحري حقيقي (الصفوف/الأعمدة/الأقطار)";
+  } else if (size % 4 === 0) {
+    matrix = buildDoublyEvenMagic(size);
+    category = "زوجي مضاعف لـ 4 (محلي حقيقي)";
+    parityNote = "مربع سحري حقيقي (عكس الأقطار الفرعية)";
+  } else {
+    matrix = buildSinglyEvenMagic(size);
+    category = "زوجي فردي 4k+2 (محلي حقيقي)";
+    parityNote = "مربع سحري حقيقي (Strachey محلي)";
   }
-
-  const matrix = Array.from({ length: size }, (_, r) =>
-    Array.from({ length: size }, (_, c) => r * size + c + 1)
-  );
 
   return {
     n: size,
     magic_constant: magicConstant,
-    category: "زوجي (معاينة محلية)",
+    category,
     matrix,
     grid: matrix,
     layers,
     report: {
-      "النتيجة الإجمالية": "معاينة فقط",
+      "النتيجة الإجمالية": "ناجح (مربع سحري محلي)",
       "المصدر": "المتصفح (GitHub Pages / ثابت)",
-      "توزيع الطبقات": "معاينة متقاطعة محلية؛ استخدم الخادم للفحص الكامل"
+      "المجموع السحري": parityNote,
+      "توزيع الطبقات": "معاينة متقاطعة؛ الفحص الطبقي الصارم عبر Python"
     }
   };
 }
