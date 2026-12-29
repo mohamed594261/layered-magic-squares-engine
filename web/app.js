@@ -1,4 +1,4 @@
-function resolveMagicSum(data, n) {
+function resolveMagicSum(data, data?.n) {
   const raw = data?.magic_sum ?? data?.magic_constant;
   const parsed = Number(raw);
   if (Number.isFinite(parsed) && parsed > 0) {
@@ -15,7 +15,7 @@ function normalizeSquarePayload(data, fallbackN = null) {
   return {
     ...data,
     n,
-    magic_sum: resolveMagicSum(data, n),
+    magic_sum: resolveMagicSum(data, data?.n),
   };
 }
 
@@ -243,7 +243,7 @@ function renderStats(data) {
   statsCards.innerHTML = `
     <div class="stat-box"><div class="stat-label">الرتبة</div><div class="stat-value">${data.n} × ${data.n}</div></div>
     <div class="stat-box"><div class="stat-label">القسم الهندسي</div><div class="stat-value">${data.category}</div></div>
-    <div class="stat-box"><div class="stat-label">الثابت السحري (M)</div><div class="stat-value">${resolveMagicSum(data, n)}</div></div>
+    <div class="stat-box"><div class="stat-label">الثابت السحري (M)</div><div class="stat-value">${resolveMagicSum(data, data?.n)}</div></div>
     <div class="stat-box"><div class="stat-label">حالة الفحص</div><div class="stat-value">${overall}</div></div>
   `;
 }
