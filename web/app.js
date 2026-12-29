@@ -1,3 +1,24 @@
+function resolveMagicSum(data, n) {
+  const raw = data?.magic_sum ?? data?.magic_constant;
+  const parsed = Number(raw);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return parsed;
+  }
+  const order = Number(n) || Number(data?.n);
+  return Number.isFinite(order) && order > 0
+    ? (order * (order * order + 1)) / 2
+    : null;
+}
+
+function normalizeSquarePayload(data, fallbackN = null) {
+  const n = Number(data?.n ?? fallbackN);
+  return {
+    ...data,
+    n,
+    magic_sum: resolveMagicSum(data, n),
+  };
+}
+
 const palette = [
   "#fff2cc", "#fce4d6", "#ddebf7", "#e2efda", "#ededed",
   "#e4dfec", "#d9e1f2", "#f8cbad", "#c6e0b4", "#fff2df"
@@ -221,7 +242,7 @@ function renderStats(data) {
   statsCards.innerHTML = `
     <div class="stat-box"><div class="stat-label">الرتبة</div><div class="stat-value">${data.n} × ${data.n}</div></div>
     <div class="stat-box"><div class="stat-label">القسم الهندسي</div><div class="stat-value">${data.category}</div></div>
-    <div class="stat-box"><div class="stat-label">الثابت السحري (M)</div><div class="stat-value">${data.magic_constant}</div></div>
+    <div class="stat-box"><div class="stat-label">الثابت السحري (M)</div><div class="stat-value">${resolveMagicSum(data, n)}</div></div>
     <div class="stat-box"><div class="stat-label">حالة الفحص</div><div class="stat-value">${overall}</div></div>
   `;
 }
