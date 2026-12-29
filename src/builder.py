@@ -119,6 +119,24 @@ def build_layers_ranks(n: int) -> tuple[np.ndarray, np.ndarray]:
     )
 
 
+def kernel_9():
+    """???? ???? 9?9 ??????? ??? GF(3^2) ?????? ?????? ?????? ???????? (1, 3, 1, 4)."""
+    add_t, mul_t = _gf_mul_table(3, 2, [2, 2])
+    n = 9
+    order = [1, 3, 4, 5, 0, 7, 8, 6, 2]
+    alpha, beta, gamma, delta = 1, 3, 1, 4
+
+    L = np.zeros((n, n), dtype=int)
+    R = np.zeros((n, n), dtype=int)
+    for i in range(n):
+        xi = order[i]
+        for j in range(n):
+            xj = order[j]
+            L[i, j] = add_t[mul_t[alpha][xi]][mul_t[beta][xj]]
+            R[i, j] = add_t[mul_t[gamma][xi]][mul_t[delta][xj]] + 1
+    return L, R
+
+
 def build_square(n: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
     """بناء المصفوفة السحرية الكاملة مع إرجاع L و R والتصنيف."""
     category = classify_order(n)
