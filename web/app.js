@@ -1,4 +1,4 @@
-function resolveMagicSum(data, data?.n) {
+function resolveMagicSum(data, n) {
   const raw = data?.magic_sum ?? data?.magic_constant;
   const parsed = Number(raw);
   if (Number.isFinite(parsed) && parsed > 0) {
@@ -15,7 +15,7 @@ function normalizeSquarePayload(data, fallbackN = null) {
   return {
     ...data,
     n,
-    magic_sum: resolveMagicSum(data, data?.n),
+    magic_sum: resolveMagicSum(data, n),
   };
 }
 
