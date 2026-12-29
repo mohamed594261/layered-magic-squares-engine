@@ -150,10 +150,10 @@ function generateLocalLayeredSquare(n) {
     grid: matrix,
     layers,
     report: {
-      "النتيجة الإجمالية": "ناجح (مربع سحري محلي)",
+      "النتيجة الإجمالية": "غير مكتمل (الشروط الطبقية غير متحققة)",
       "المصدر": "المتصفح (GitHub Pages / ثابت)",
       "المجموع السحري": parityNote,
-      "توزيع الطبقات": "معاينة متقاطعة؛ الفحص الطبقي الصارم عبر Python"
+      "الشرط الطبقي الصارم": "غير متحقق محلياً (يحتاج محرك Python)"
     }
   };
 }
@@ -161,18 +161,36 @@ async function loadSquare(n) {
   statusMsg.textContent = `جاري توليد وفحص الرتبة ${n} × ${n}...`;
   let data = null;
   let ok = false;
+
+  try {
+    const staticRes = await fetch(`./data/square_${n}.json`, { cache: "no-store" });
+    const ctype = (staticRes.headers.get("content-type") || "").toLowerCase();
+    if (staticRes.ok && ctype.includes("application/json")) {
+      const candidate = await staticRes.json();
+      if (candidate && Array.isArray(candidate.matrix) && Array.isArray(candidate.layers)) {
+        data = candidate;
+        ok = !candidate.error;
+      }
+    }
+  } catch (err) {
+    console.warn(`تعذر تحميل ملف JSON الجاهز للرتبة ${n}:`, err);
+  }
+
   const isStaticHost = window.location.hostname.endsWith("github.io");
 
-  if (!isStaticHost) {
+  if (!data && !isStaticHost) {
     try {
       const res = await fetch(`./api/generate?n=${encodeURIComponent(n)}`, { cache: "no-store" });
-      const contentType = res.headers.get("content-type") || "";
-      if (contentType.includes("application/json")) {
-        data = await res.json();
-        ok = res.ok;
+      const contentType = (res.headers.get("content-type") || "").toLowerCase();
+      if (res.ok && contentType.includes("application/json")) {
+        const apiData = await res.json();
+        if (apiData && Array.isArray(apiData.matrix) && Array.isArray(apiData.layers)) {
+          data = apiData;
+          ok = !apiData.error;
+        }
       }
-    } catch (_) {
-      // الانتقال للبديل المحلي عند عدم توفر الخادم
+    } catch (err) {
+      console.warn(`تعذر الوصول إلى ./api/generate للرتبة ${n}:`, err);
     }
   }
 
