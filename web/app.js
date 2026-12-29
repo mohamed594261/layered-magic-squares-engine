@@ -157,13 +157,24 @@ function renderMatrix() {
     return;
   }
 
+  const fallbackPalette = [
+    "#e3f2fd", "#e8f5e9", "#fff3e0", "#f3e5f5",
+    "#e0f7fa", "#fce4ec", "#fffde7", "#ede7f6"
+  ];
+  const activePalette = (typeof palette !== "undefined" && Array.isArray(palette) && palette.length > 0)
+    ? palette
+    : fallbackPalette;
+
   let html = `<table class="matrix"><tbody>`;
   for (let r = 0; r < n; r++) {
     html += "<tr>";
     for (let c = 0; c < n; c++) {
-      const layerNum = layers[r][c];
-      const bg = palette[(layerNum - 1) % palette.length];
-      const text = viewMode === "values" ? grid[r][c] : `ط${layerNum}`;
+      const rawLayer = layers && Array.isArray(layers[r]) ? Number(layers[r][c]) : 1;
+      const layerNum = Number.isFinite(rawLayer) && rawLayer >= 1 ? rawLayer : 1;
+      const idx = ((layerNum - 1) % activePalette.length + activePalette.length) % activePalette.length;
+      const bg = activePalette[idx];
+      const cellVal = grid && Array.isArray(grid[r]) ? grid[r][c] : "";
+      const text = viewMode === "values" ? cellVal : `ط${layerNum}`;
       html += `<td style="background:${bg}">${text}</td>`;
     }
     html += "</tr>";
