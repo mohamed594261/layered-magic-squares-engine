@@ -19,6 +19,7 @@ function generateLocalLayeredSquare(n) {
       n: size,
       magic_constant: "-",
       category: "رتبة غير صالحة",
+      layers: [],
       report: {
         "النتيجة الإجمالية": "فشل التحقق",
         "المصدر": "توليد محلي",
@@ -30,6 +31,9 @@ function generateLocalLayeredSquare(n) {
 
   const totalCells = size * size;
   const magicConstant = (size * (totalCells + 1)) / 2;
+  const layers = Array.from({ length: size }, (_, r) =>
+    Array.from({ length: size }, (_, c) => Math.min(r, c, size - 1 - r, size - 1 - c) + 1)
+  );
 
   if (size % 2 === 1) {
     const matrix = Array.from({ length: size }, () => Array(size).fill(0));
@@ -53,6 +57,7 @@ function generateLocalLayeredSquare(n) {
       category: "فردي (Siamese محلي)",
       matrix,
       grid: matrix,
+      layers,
       report: {
         "النتيجة الإجمالية": "ناجح (بديل محلي)",
         "المصدر": "المتصفح (GitHub Pages / ثابت)",
@@ -72,6 +77,7 @@ function generateLocalLayeredSquare(n) {
     category: "زوجي (معاينة محلية)",
     matrix,
     grid: matrix,
+    layers,
     report: {
       "النتيجة الإجمالية": "معاينة فقط",
       "المصدر": "المتصفح (GitHub Pages / ثابت)",
