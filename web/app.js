@@ -407,3 +407,49 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 });
+async function saveSquareToDatabase(data) {
+  const payloadSource = data || (typeof currentData !== "undefined" ? currentData : null);
+  if (!payloadSource || !payloadSource.n) {
+    if (typeof setStatus === "function") setStatus("?? ???? ?????? ????? ?????? ?????.", true);
+    return;
+  }
+
+  const n = Number(payloadSource.n);
+  const fileName = `square_${n}.json`;
+  const payload = typeof normalizeSquarePayload === "function"
+    ? normalizeSquarePayload(payloadSource, n)
+    : payloadSource;
+  const jsonText = JSON.stringify(payload, null, 2) + "\n";
+
+  try {
+    const res = await fetch("/api/save-square", {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ fileName, n, payload }),
+    });
+    if (res.ok) {
+      if (typeof setStatus === "function") {
+        setStatus(`?? ??? ${fileName} ?? ????? ???????? ??????? (web/data/).`);
+      }
+      return;
+    }
+  } catch (_) {
+    // Fallback to browser download on static hosts
+  }
+
+  const blob = new Blob([jsonText], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  URL.revokeObjectURL(url);
+  if (typeof setStatus === "function") {
+    setStatus(`?? ????? ????? ${fileName}.`);
+  }
+}
+
+document.getElementById("saveDbBtn")?.addEventListener("click", () => {
+  const targetData = typeof currentData !== "undefined" ? currentData : null;
+  saveSquareToDatabase(targetData);
+});
