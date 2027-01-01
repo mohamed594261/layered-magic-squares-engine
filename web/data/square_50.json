@@ -10425,5 +10425,14 @@
     "طبقات القطر الرئيسي": "متحقق ✓",
     "طبقات القطر الثانوي": "متحقق ✓",
     "النتيجة الإجمالية": "ناجح بالكامل ✓"
+  },
+  "verification": {
+    "expected_sum": 62525,
+    "unique_ok": true,
+    "rows_ok": true,
+    "cols_ok": true,
+    "diag1_ok": true,
+    "diag2_ok": true,
+    "all_ok": true
   }
 }
